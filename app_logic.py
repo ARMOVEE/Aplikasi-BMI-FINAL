@@ -147,7 +147,7 @@ class DataStorage:
         # Fix: Use absolute paths relative to this file's directory
         base_dir = os.path.dirname(os.path.abspath(__file__))
         self.filename = os.path.join(base_dir, filename)
-        self.schedule_file = os.path.join(base_dir, schedule_file)
+        self.filename = os.path.join(base_dir, filename)
     
     def simpan_data(self, data):
         try:
@@ -211,53 +211,7 @@ class DataStorage:
             print(f"Parsing error: {e}")
             return []
     
-    def simpan_jadwal(self, tanggal, aktivitas, catatan):
-        try:
-            jadwal = self.baca_jadwal()
-            tanggal_str = tanggal.strftime("%Y-%m-%d")
-            
-            if tanggal_str not in jadwal:
-                jadwal[tanggal_str] = []
-            
-            jadwal[tanggal_str].append({
-                'aktivitas': aktivitas,
-                'catatan': catatan,
-                'waktu': datetime.now().strftime("%H:%M:%S")
-            })
-            
-            with open(self.schedule_file, 'w', encoding='utf-8') as f:
-                json.dump(jadwal, f, indent=2, ensure_ascii=False)
-            return True
-        except Exception as e:
-            print(f"Error: {e}")
-            return False
-    
-    def baca_jadwal(self):
-        if not os.path.exists(self.schedule_file):
-            return {}
-        try:
-            with open(self.schedule_file, 'r', encoding='utf-8') as f:
-                return json.load(f)
-        except:
-            return {}
-    
-    def hapus_jadwal(self, tanggal, index):
-        try:
-            jadwal = self.baca_jadwal()
-            tanggal_str = tanggal.strftime("%Y-%m-%d")
-            
-            if tanggal_str in jadwal and 0 <= index < len(jadwal[tanggal_str]):
-                jadwal[tanggal_str].pop(index)
-                if len(jadwal[tanggal_str]) == 0:
-                    del jadwal[tanggal_str]
-                
-                with open(self.schedule_file, 'w', encoding='utf-8') as f:
-                    json.dump(jadwal, f, indent=2, ensure_ascii=False)
-                return True
-            return False
-        except Exception as e:
-            print(f"Error: {e}")
-            return False
+
 
 # ============== PDF GENERATOR ==============
 class PDFGenerator:

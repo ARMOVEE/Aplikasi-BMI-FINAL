@@ -1,7 +1,6 @@
 import tkinter as tk
 import os, json, random
 from tkinter import ttk, messagebox, scrolledtext, filedialog
-from tkcalendar import Calendar
 from datetime import datetime
 from app_logic import HealthCalculator, RecommendationEngine, DataStorage, PDFGenerator
 
@@ -80,7 +79,7 @@ class LoginWindow:
         left_frame.pack(side='left', fill='both')
         left_frame.pack_propagate(False)
         
-        tk.Label(left_frame, text="HEALTHRA", font=('Segoe UI', 32, 'bold'), 
+        tk.Label(left_frame, text="CALORA", font=('Segoe UI', 32, 'bold'), 
                 bg='#6366F1', fg='white').pack(pady=(150, 10))
         
         tk.Label(left_frame, text="Your Daily Health Companion", font=('Segoe UI', 14), 
@@ -170,7 +169,7 @@ class HealthTrackerApp:
     def __init__(self, root, on_logout=None):
         self.root = root
         self.on_logout = on_logout
-        self.root.title("✨ Healthra - Modern Health Tracker")
+        self.root.title("✨ Calora- Modern Health Tracker")
         self.root.geometry("1480x850")
         self.root.configure(bg='#F8FAFC') # Clean slate background
         
@@ -270,7 +269,7 @@ class HealthTrackerApp:
 
     def show_startup_guide(self):
         guide = tk.Toplevel(self.root)
-        guide.title("Panduan Penggunaan - HEALTHRA")
+        guide.title("Panduan Penggunaan - ")
         guide.overrideredirect(True) # Frameless
         guide.geometry("700x550")
         
@@ -303,7 +302,7 @@ class HealthTrackerApp:
         header.bind("<B1-Motion>", do_move)
         
         # Title
-        tk.Label(header, text="Selamat Datang di HEALTHRA", font=('Segoe UI', 14, 'bold'), 
+        tk.Label(header, text="Selamat Datang di CALORA", font=('Segoe UI', 14, 'bold'), 
                 bg='#4318FF', fg='white').pack(expand=True)
         
         # --- Content ---
@@ -328,11 +327,6 @@ Scroll ke bawah pada info hasil untuk melihat detail lengkap rekomendasi.
 💡 INFO & TIPS
 - Gunakan Kalkulator Berat Ideal untuk mengetahui target berat sehat Anda.
 - Lihat tabel Panduan BMI untuk referensi risiko kesehatan.
-
-📅 JADWAL
-- Klik tanggal di kalender.
-- Tambah aktivitas sehat harian kita agar tercatat rapi.
-- Tanggal dengan kegiatan akan ditandai hijau.
 """
         text_area.insert(1.0, panduan_content)
         text_area.config(state='disabled')
@@ -356,10 +350,10 @@ Scroll ke bawah pada info hasil untuk melihat detail lengkap rekomendasi.
         # Logo Area
         logo_frame = tk.Frame(self.sidebar, bg=self.colors['sidebar_bg'], height=100)
         logo_frame.pack(fill='x')
-        tk.Label(logo_frame, text="HEALTHRA.", font=('Poppins', 22, 'bold'), fg=self.colors['primary'], bg=self.colors['sidebar_bg']).pack(pady=40)
+        tk.Label(logo_frame, text="CALORA", font=('Poppins', 22, 'bold'), fg=self.colors['primary'], bg=self.colors['sidebar_bg']).pack(pady=40)
         
         # Navigation Items
-        for txt, view in [("📊 Dashboard", 'home'), ("📜 Riwayat", 'riwayat'), ("💡 Info & Tips", 'edukasi'), ("📅 Jadwal", 'jadwal')]:
+        for txt, view in [("📊 Dashboard", 'home'), ("📜 Riwayat", 'riwayat'), ("💡 Info & Tips", 'edukasi')]:
             self.create_nav_button(txt, view)
             
         # Logout Button (Bottom)
@@ -373,7 +367,7 @@ Scroll ke bawah pada info hasil untuk melihat detail lengkap rekomendasi.
         self.main_content.pack(side='right', fill='both', expand=True, padx=30, pady=30)
         
         # Initialize Views
-        self.create_home_view(); self.create_riwayat_view(); self.create_edukasi_view(); self.create_jadwal_view()
+        self.create_home_view(); self.create_riwayat_view(); self.create_edukasi_view()
 
     def create_nav_button(self, text, view_name):
         container = tk.Frame(self.sidebar, bg=self.colors['sidebar_bg'], pady=5, padx=15)
@@ -607,124 +601,6 @@ Scroll ke bawah pada info hasil untuk melihat detail lengkap rekomendasi.
         # 3. Schedule next slide (7 detik - pas, tidak terlalu cepat)
         self.fact_timer = self.root.after(7000, self.next_fact)
 
-    def create_jadwal_view(self):
-        frame = tk.Frame(self.main_content, bg=self.colors['bg_main'])
-        self.frames['jadwal'] = frame
-        
-        # Grid Layout
-        frame.grid_columnconfigure(0, weight=1)
-        frame.grid_columnconfigure(1, weight=1)
-        
-        # Left: Calendar Card
-        left_card = self.create_card(frame, 20, 20)
-        left_card.grid(row=0, column=0, sticky='nsew', padx=(0, 20), pady=0)
-        
-        self.add_label(left_card, "Kalender", 16, 'bold', self.colors['text_main'], (0, 15))
-        
-        self.cal = Calendar(left_card, selectmode='day', date_pattern='yyyy-mm-dd',
-                           font=('Segoe UI', 10), cursor="hand2", background='white')
-        self.cal.pack(pady=10, fill='both', expand=True)
-        self.cal.bind("<<CalendarSelected>>", lambda e: self.update_jadwal_display())
-        
-        # Right: Activities Card
-        right_card = self.create_card(frame, 20, 20)
-        right_card.grid(row=0, column=1, sticky='nsew')
-        
-        self.add_label(right_card, "Aktivitas Harian", 16, 'bold', self.colors['text_main'], (0, 15))
-                
-        # Form
-        self.jadwal_aktivitas_var = tk.StringVar()
-        self.create_dropdown(right_card, "Pilih Aktivitas", self.jadwal_aktivitas_var,
-            ['Jogging', 'Gym', 'Yoga', 'Renang', 'Bersepeda', 'Jalan Kaki', 'Fitness'])
-            
-        self.add_label(right_card, "Catatan", 10, 'bold', '#8F9BBA', (10, 5))
-        self.jadwal_catatan_text = tk.Text(right_card, height=3, font=('Segoe UI', 10),
-                                          bd=1, relief='solid', highlightthickness=1)
-        self.jadwal_catatan_text.pack(fill='x', pady=5)
-        
-        self.create_btn(right_card, "+ Tambah Jadwal", self.tambah_jadwal_item, self.colors['secondary'], 'white', 8)
-                  
-        self.jadwal_list_text = scrolledtext.ScrolledText(right_card, height=10, 
-                                                         font=('Segoe UI', 10), bg='#F4F7FE', bd=0)
-        self.jadwal_list_text.pack(fill='both', expand=True, pady=(20, 10))
-        
-        # --- Health Warden Check Button ---
-        self.create_btn(right_card, "🕵️ CEK KESESUAIAN RUTINITAS", self.cek_rutinitas, self.colors['primary'], 'white', 12)
-
-    def cek_rutinitas(self):
-        # 1. Validation
-        if not self.last_olahraga:
-            messagebox.showwarning("Data Kosong", "Silakan lakukan 'HITUNG ANALISIS' di Dashboard terlebih dahulu agar sistem tahu rekomendasi untuk Anda!")
-            return
-            
-        tgl = self.cal.get_date()
-        jadwal_all = self.storage.baca_jadwal()
-        
-        # 2. Get Data
-        schedule_today = jadwal_all.get(tgl, [])
-        if not schedule_today:
-            messagebox.showinfo("Jadwal Kosong", "Anda belum mengisi jadwal untuk tanggal ini.")
-            return
-            
-        # 3. Keyword Matching
-        matches = []
-        user_activities = [item['aktivitas'].lower() for item in schedule_today]
-        rec_activities = [x.lower() for x in self.last_olahraga] # e.g., "jogging", "renang"
-        
-        # Simple match logic
-        score = 0
-        for act in user_activities:
-            # Check if any part of rec is in act (e.g. "jogging pagi" contains "jogging")
-            for rec in rec_activities:
-                # Clean rec string (remove bullets/extra text if any, though last_olahraga is raw list from engine)
-                clean_rec = rec.split(':')[0].strip().lower() # Handling "Jogging: 30 mins" format
-                if clean_rec in act or act in clean_rec:
-                    matches.append(act)
-                    score += 25 # Each match gives points
-                    break
-        
-        score = min(score, 100) # Max 100
-        
-        # 4. Result Pop-up (Cool UI)
-        self.show_warden_result(score, matches)
-
-    def show_warden_result(self, score, matches):
-        res = tk.Toplevel(self.root)
-        res.title("Hasil Cek Rutinitas")
-        res.geometry("400x450")
-        res.configure(bg='white')
-        res.resizable(False, False)
-        
-        # Center
-        x = self.root.winfo_x() + (self.root.winfo_width()//2) - 200
-        y = self.root.winfo_y() + (self.root.winfo_height()//2) - 225
-        res.geometry(f"400x450+{x}+{y}")
-        
-        # Header Color based on score
-        color = self.colors['secondary'] if score >= 50 else self.colors['accent'] # Green vs Red
-        msg = "HEBAT!" if score >= 50 else "AYO SEMANGAT!"
-        
-        header = tk.Frame(res, bg=color, pady=20)
-        header.pack(fill='x')
-        tk.Label(header, text=f"{score}%", font=('Segoe UI', 40, 'bold'), bg=color, fg='white').pack()
-        tk.Label(header, text="Kesesuaian Rutinitas", font=('Segoe UI', 12), bg=color, fg='white').pack()
-        
-        content = tk.Frame(res, bg='white', padx=25, pady=25)
-        content.pack(fill='both', expand=True)
-        
-        tk.Label(content, text=msg, font=('Segoe UI', 16, 'bold'), fg=color, bg='white').pack(pady=(0, 10))
-        
-        if matches:
-            desc = f"Kamu telah merencanakan:\n" + ", ".join([m.title() for m in matches]) + "\n\nSesuai dengan saran BMI Anda!"
-        else:
-            desc = "Belum ada aktivitas yang cocok dengan saran BMI Anda.\n\nCoba tambahkan olahraga yang disarankan (misal: Jogging, Renang) ke jadwalmu!"
-            
-        tk.Label(content, text=desc, font=('Segoe UI', 11), bg='white', fg='#555', wraplength=300).pack(pady=10)
-        
-        tk.Button(content, text="OK, SIAP!", command=res.destroy,
-                 bg=color, fg='white', font=('Segoe UI', 11, 'bold'),
-                 relief='flat', padx=30, pady=10).pack(side='bottom', pady=10)
-
     def show_view(self, view_name):
         self.current_view = view_name # Track state
         
@@ -749,7 +625,7 @@ Scroll ke bawah pada info hasil untuk melihat detail lengkap rekomendasi.
                 
         # Data Refresh
         if view_name == 'riwayat': self.refresh_riwayat()
-        if view_name == 'jadwal': self.refresh_jadwal_data(); self.update_jadwal_display()
+
         
     def hitung_berat_ideal(self):
         try:
@@ -848,45 +724,6 @@ Tips: {makanan.get('tips', '')}
         self.riwayat_text.insert(1.0, self.storage.baca_riwayat())
         self.riwayat_text.config(state='disabled')
         
-
-    def refresh_jadwal_data(self):
-        jadwal = self.storage.baca_jadwal()
-        try:
-            self.cal.calevent_remove('all')
-            for tgl_str in jadwal:
-                date_obj = datetime.strptime(tgl_str, "%Y-%m-%d")
-                self.cal.calevent_create(date_obj, 'Jadwal', 'scheduled')
-            self.cal.tag_config('scheduled', background=self.colors['secondary'], foreground='white')
-        except: pass
-
-    def update_jadwal_display(self):
-        tgl = self.cal.get_date()
-        jadwal_all = self.storage.baca_jadwal()
-        
-        self.jadwal_list_text.delete(1.0, tk.END)
-        self.jadwal_list_text.insert(1.0, f"📅 Jadwal: {tgl}\n{'='*30}\n")
-        
-        if tgl in jadwal_all:
-            for i, item in enumerate(jadwal_all[tgl]):
-                self.jadwal_list_text.insert(tk.END, f"{i+1}. {item['aktivitas']} ({item['waktu']})\n")
-                if item['catatan']:
-                    self.jadwal_list_text.insert(tk.END, f"   Cat: {item['catatan']}\n")
-                self.jadwal_list_text.insert(tk.END, "-"*20 + "\n")
-        else:
-            self.jadwal_list_text.insert(tk.END, "Tidak ada kegiatan.")
-
-    def tambah_jadwal_item(self):
-        tgl_str = self.cal.get_date()
-        akt = self.jadwal_aktivitas_var.get()
-        cat = self.jadwal_catatan_text.get("1.0", tk.END).strip()
-        
-        if not akt: return messagebox.showwarning("Info", "Pilih aktivitas!")
-        
-        if self.storage.simpan_jadwal(datetime.strptime(tgl_str, "%Y-%m-%d"), akt, cat):
-            self.jadwal_catatan_text.delete("1.0", tk.END)
-            self.refresh_jadwal_data()
-            self.update_jadwal_display()
-
     def tampilkan_pesan_awal(self):
         self.hasil_text.insert(1.0, "\nSilakan isi data diri di sebelah kiri dan klik 'HITUNG ANALISIS'.")
 

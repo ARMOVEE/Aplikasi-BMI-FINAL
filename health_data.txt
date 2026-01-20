@@ -238,3 +238,18 @@ Target: Turun Berat Badan
 BMR: 1581.83 kalori/hari
 TDEE: 1898.2 kalori/hari
 Kalori Rekomendasi: 1398.2 kalori/hari
+
+============================================================
+Tanggal: 2026-01-20 06:31:16
+Nama: mad
+Umur: 19 tahun
+Jenis Kelamin: Pria
+Tinggi: 165.0 cm
+Berat: 49.0 kg
+BMI: 18.0
+Kategori: Kurus
+Aktivitas: Jarang (1-3x/minggu)
+Target: Naik Berat Badan
+BMR: 1428.79 kalori/hari
+TDEE: 1964.59 kalori/hari
+Kalori Rekomendasi: 2464.59 kalori/hari
